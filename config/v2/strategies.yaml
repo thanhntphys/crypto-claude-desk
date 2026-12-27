@@ -1,0 +1,9 @@
+version: discovery-1
+watch: 18
+early: 28
+confirm: 45
+probability: 0.55
+hysteresis: 4
+cooldown: 300
+weights: {relative: 15, volume: 15, smart: 15, structure: 10, flow: 10, derivatives: 10, sector: 10, catalyst: 5, fundamental: 5, sentiment: 5}
+multibagger: {min_cap: 10000000, max_cap: 300000000, min_turnover: 1000000, min_ratio: 0.1, max_fdv: 3, min_age: 30, max_age: 1095, min_base: 30, max_base: 180}

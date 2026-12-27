@@ -44,3 +44,6 @@ data/create/*
 
 # Plugin cache (when installed as plugin)
 .claude-plugin/cache/
+
+!.env.example
+/data/discovery/
