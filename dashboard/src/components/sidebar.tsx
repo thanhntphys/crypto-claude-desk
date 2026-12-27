@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 
 const items = [
   { href: "/", icon: BarChart3, label: "Dashboard" },
+  { href: "/discovery/scanner", icon: Sparkles, label: "Discovery V2" },
   { href: "/trades", icon: Activity, label: "Trades" },
   { href: "/predictions", icon: BookOpen, label: "Predictions" },
   { href: "/patterns", icon: Sparkles, label: "Patterns" },
@@ -46,7 +47,7 @@ export function Sidebar() {
       <nav className="flex-1 p-3 space-y-1">
         {items.map((it, i) => {
           const isActive =
-            it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);
+            it.href === "/" ? pathname === "/" : pathname.startsWith(it.href.split("/scanner")[0]);
           return (
             <motion.div
               key={it.href}

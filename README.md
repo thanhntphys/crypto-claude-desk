@@ -1,5 +1,54 @@
 # Crypto Trading Desk
 
+## Discovery V2 · Opportunity Scanner
+
+Discovery V2 quét các cặp Spot USDT trên Binance, xếp hạng cơ hội và lưu lý do cho từng quyết định. Bạn có thể dùng Scanner với dữ liệu công khai mà không cần Claude Code hay khóa sàn. **Hệ thống chỉ giao dịch mô phỏng.**
+
+### Khởi động lần đầu
+
+Trên macOS hoặc Linux, chuẩn bị Make, uv, Python 3.11+, Node.js 22.18+ hoặc 24 và npm. Chạy các lệnh sau từ thư mục gốc của repo để cài phụ thuộc, tạo kho SQLite và quét thử bốn mã.
+
+```bash
+make install
+make db-migrate
+make scan TF=1h SYMBOLS="BTCUSDT ETHUSDT SOLUSDT HOMEUSDT"
+```
+
+Mở ba terminal tại thư mục gốc. Giữ các tiến trình chạy trong lúc sử dụng.
+
+| Terminal | Lệnh | Chức năng |
+|---|---|---|
+| 1 | `make worker` | Quét toàn thị trường theo lịch 5 phút và tìm tín hiệu sớm trên danh sách theo dõi mỗi phút |
+| 2 | `make dev` | Khởi động Discovery API trên [cổng 8042](http://127.0.0.1:8042/api/v2/health) |
+| 3 | `make dashboard` | Khởi động Next.js trên [cổng 3000](http://127.0.0.1:3000/discovery/scanner) |
+
+Mở **[Opportunity Scanner](http://127.0.0.1:3000/discovery/scanner)** và bấm **Làm mới**. Lượt quét toàn thị trường đầu tiên có thể mất vài phút. Dùng `Ctrl+C` trong từng terminal để dừng tiến trình tương ứng.
+
+**Xem thử bằng dữ liệu tổng hợp** — Chạy `make demo`, sau đó chạy `DISCOVERY_DB=data/discovery/demo.sqlite make dev` và `make dashboard` ở hai terminal riêng. Không cần worker cho demo. Khi chuyển về dữ liệu công khai, dừng API demo rồi chạy lại `make dev`. Mặc định worker, API và CLI cùng dùng `data/discovery/local.sqlite`. Nếu đổi `DISCOVERY_DB`, hãy đặt cùng đường dẫn cho cả ba.
+
+### Kiểm tra Opportunity Scanner
+
+1. Kiểm tra cột **Dữ liệu**, **Quá hạn** và **Đóng nến**. Ưu tiên xem bản ghi có `quality=ok` và `stale=false`.
+2. Bấm tiêu đề cột **Điểm** để sắp xếp. Điểm cơ hội từ 0 đến 100 dùng để xếp hạng. Xác suất dự báo nằm ở cột riêng, dấu `—` cho biết dữ liệu còn thiếu.
+3. Chọn một dòng để xem `signals`, `reasons`, `risk_reasons` và `plan`. `EARLY_SIGNAL` và `CONFIRMED` mô tả giai đoạn tín hiệu. Chỉ `verdict=APPROVED` mới đủ điều kiện gửi lệnh mô phỏng.
+4. Bộ lọc và sắp xếp chỉ áp dụng cho **100 dòng trên trang hiện tại**. Để tìm một mã trên toàn bộ kết quả, mở [API cho HOMEUSDT](http://127.0.0.1:8042/api/v2/scanner/opportunities?symbol=HOMEUSDT) hoặc chạy lệnh dưới đây với mã cần xem.
+
+```bash
+.venv/bin/python -m discovery inspect HOMEUSDT | .venv/bin/python -m json.tool
+```
+
+Các trang hữu ích khác gồm [Động lượng sớm](http://127.0.0.1:3000/discovery/early), [Khối lượng bất thường](http://127.0.0.1:3000/discovery/volume), [Theo dõi](http://127.0.0.1:3000/discovery/watch), [Đã từ chối](http://127.0.0.1:3000/discovery/rejected) và [Bỏ lỡ](http://127.0.0.1:3000/discovery/missed).
+
+### Bật và dừng giao dịch mô phỏng
+
+Khi worker đang chạy, dùng terminal khác để chạy `make paper-trade`. Theo dõi [lệnh đang mở](http://127.0.0.1:3000/discovery/trades) và [nhật ký khớp](http://127.0.0.1:3000/discovery/fills). Chạy `.venv/bin/python -m discovery stop` để ngừng nhận lệnh mới và hủy lệnh chờ. Giữ worker chạy để theo dõi vị thế đang mở.
+
+**Bật sổ paper có thể vẫn cho kết quả 0 lệnh.** Discovery cần đủ ba mô hình đã duyệt cho `up10`, `down10` và `expected_return`, cùng các điều kiện rủi ro. Mô hình demo và mô hình huấn luyện với `--cohort` chỉ dùng để nghiên cứu. Discovery tự động mô phỏng Spot trong sổ riêng. Plugin Claude Code quản lý sổ Spot và Futures hiện có độc lập.
+
+[Vận hành và backtest](docs/v2/OPERATIONS.md) · [Paper Trading](docs/v2/PAPER_TRADING.md) · [Xử lý sự cố](#discovery-dashboard) · [Kiến trúc](docs/v2/ARCHITECTURE.md) · [Kết quả kiểm chứng](docs/v2/FINAL_VALIDATION_REPORT.md) · [Giới hạn](docs/v2/KNOWN_LIMITATIONS.md)
+
+## Plugin và sổ paper hiện có
+
 **V2 paper trading** · [Hướng dẫn chạy V2 bằng tiếng Việt](docs/v2.vi.md)
 
 Run `uv run --frozen python bin/paper.py screen BTC ETH HOME` to inspect completed candles without a model call.
@@ -14,9 +63,7 @@ The first ledger access upgrades SQLite in place. The dashboard no longer copies
 
 **Claude Code is not just for writing code.** Its agent system is a general-purpose intelligence platform. You can point it at any domain, give it specialized tools, and let it coordinate expert agents to solve problems that would take a human team hours.
 
-This project proves it. One plugin turns Claude Code into a full crypto trading desk — and it's built entirely with markdown files and MCP servers. No framework. No SDK. No middleware.
-
-**It's markdown all the way down.**
+The Claude Code plugin uses Markdown instructions and MCP servers to coordinate analysis. Discovery V2 adds a Python worker, a local API and scanner pages in the dashboard.
 
 ---
 
@@ -174,7 +221,7 @@ The system gets smarter with every trade:
 
 ### Dashboard (optional)
 
-An optional Next.js ops dashboard lives in `dashboard/`. It reads `data/db/learning.db` **read-only** and visualizes the portfolio: equity curve, trades, predictions with accuracy, patterns, market intelligence (Polymarket + DefiLlama), and analysis reports. It also embeds a local terminal.
+The plugin dashboard reads `data/db/learning.db` **read-only** for portfolio history, trades, predictions and reports. Discovery pages read from the API on port 8042. Use the [Discovery quick start](#discovery-v2--opportunity-scanner) for the scanner. The commands below start the plugin dashboard with its optional terminal server.
 
 ```bash
 cd dashboard
@@ -284,7 +331,15 @@ Without this, Claude Code will ask you to approve each tool on first use (which 
 
 ## Troubleshooting
 
-**First step for any issue:** run `/crypto-trading-desk:setup`. It detects problems and fixes them automatically.
+### Discovery Dashboard
+
+| Triệu chứng | Cách kiểm tra |
+|---|---|
+| `make dashboard` báo `Failed to open database` kèm `Loading persistence directory failed` và `invalid digit found in string` | Kiểm tra cache Turbopack trong `dashboard/.next/dev/cache/turbopack`. Thư mục đồng bộ có thể chứa bản sao tên như `00000695 2.meta`. [Cấu hình Next.js](dashboard/next.config.ts) đã đặt `turbopackFileSystemCacheForDev: false`. Dừng tiến trình Next.js cũ nếu còn chạy rồi chạy lại `make dashboard`. Giữ nguyên các tệp SQLite trong `data/`. |
+| Dashboard báo không đọc được API | Mở [API health](http://127.0.0.1:8042/api/v2/health). Nếu không kết nối được, chạy `make dev`. Nếu dùng cổng khác, đặt `DISCOVERY_API_URL` rồi khởi động lại dashboard. |
+| Bảng trống hoặc dữ liệu quá hạn | Kiểm tra [Sức khỏe hệ thống](http://127.0.0.1:3000/discovery/health), trạng thái worker và `DISCOVERY_DB`. Chạy `make scan TF=1h`, xóa bộ lọc rồi bấm **Làm mới**. |
+
+Xem thêm [hướng dẫn xử lý sự cố Discovery](docs/v2/TROUBLESHOOTING.md). Với lỗi thiết lập plugin Claude Code, chạy `/crypto-trading-desk:setup`.
 
 ### MCP servers not starting
 
@@ -323,20 +378,23 @@ crypto-trading-desk/
 ├── mcp-servers/                 # 9 Python MCP servers (99 tools total)
 ├── mcp-servers.plugin.json      # MCP config for plugin distribution
 ├── .claude/workflows/           # Dynamic workflows (e.g. close-learning)
-├── dashboard/                   # Next.js ops dashboard (reads the DB read-only, localhost only)
-├── tests/                       # pytest suite for the MCP servers
-├── docs/                        # architecture.md + extending.md
+├── discovery/                   # Scanner, models, paper execution, worker and local API
+├── config/v2/                   # Scanner, features, models, strategies and risk settings
+├── dashboard/                   # Next.js plugin dashboard and Discovery pages
+├── tests/                       # MCP and Discovery tests
+├── docs/                        # Plugin documentation and Discovery V2 guides
 ├── pyproject.toml               # Python dependencies (pinned in uv.lock)
 ├── uv.lock                      # Reproducible dependency resolution
 ├── .python-version              # Pins Python 3.12
 ├── CLAUDE.md                    # Routing logic — Claude Code reads this to coordinate
 └── data/
     ├── db/learning.db           # SQLite cognitive memory (trades, predictions, patterns)
+    ├── discovery/               # Separate local, demo and research SQLite databases
     ├── reports/                 # Analysis reports (one folder per analysis)
     └── create/                  # /create research artifacts
 ```
 
-**Zero orchestration code.** Claude Code reads `CLAUDE.md` and coordinates everything. The agents are markdown files. The skills are markdown files. The routing logic is markdown.
+Claude Code reads `CLAUDE.md` to coordinate the plugin agents and skills. Discovery schedules its own scans and evaluations in `discovery/worker.py`.
 
 ---
 

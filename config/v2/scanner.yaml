@@ -1,0 +1,19 @@
+provider: binance
+quote: USDT
+timeframe: 1h
+intervals: {universe: 300, watchlist: 300, early: 60, fundamentals: 21600, daily: 86400, weekly: 604800, monthly: 2592000}
+horizons: [1, 4, 24, 72, 168, 336, 720, 2160, 4320, 8760]
+requests_per_second: 4
+timeout: 12
+retries: 3
+max_symbols: 0
+min_quote_volume: 1000000
+max_delay: 600
+websocket_limit: 150
+watch: [BTCUSDT, ETHUSDT]
+fundamentals: {BTCUSDT: bitcoin, ETHUSDT: ethereum, SOLUSDT: solana, LINKUSDT: chainlink, ADAUSDT: cardano}
+enable_stream: true
+alerts: []
+max_venue_difference: 0.03
+watch_limit: 100
+depth_limit: 20

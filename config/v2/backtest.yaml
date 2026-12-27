@@ -1,0 +1,16 @@
+maker_bps: 10
+taker_bps: 10
+futures_bps: 5
+spread_bps: 8
+slippage_bps: 2
+impact_bps: 10
+funding_bps_day: 0
+participation: 0.001
+min_order: 10
+delay_bars: 1
+stop: 0.10
+target: 0.35
+holding_hours: 168
+label_stop: 0.05
+label_target: 0.15
+bootstrap: 300

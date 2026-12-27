@@ -1,0 +1,14 @@
+initial: {spot: 10000, futures: 10000}
+max_risk: 0.05
+trade_risk: 0.005
+daily_loss: 0.02
+drawdown: 0.10
+loss_streak: 3
+max_notional: 3000
+max_correlated: 0.25
+correlation: 0.8
+spread_bps: 30
+max_funding: 0.001
+max_move: 0.25
+max_stress_loss: 0.06
+kill_switch: false

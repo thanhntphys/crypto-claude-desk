@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test:reports": "node --experimental-strip-types --test tests/reports.mjs",
+    "test:discovery": "node --experimental-strip-types --test tests/discovery.mjs",
     "dev": "concurrently -n next,pty -c blue,magenta \"next dev\" \"node server/pty-server.mjs\"",
     "dev:next": "next dev",
     "dev:pty": "node server/pty-server.mjs",

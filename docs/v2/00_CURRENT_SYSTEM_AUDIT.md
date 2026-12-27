@@ -1,0 +1,7 @@
+# Kiểm kê ngày 27/12/2026
+
+Mốc Git 3594073, nhánh feature/trading-desk-v2. Repo đã có bản paper V2 trên nền V1. 135 tệp được quản lý. Bộ pytest gốc qua 432 ca. Đọc SQLite bằng mode=ro thấy 0 trades, 0 predictions, 4 decisions BTC/ETH gồm hai Spot REJECT, hai Futures WAIT, một kịch bản đang chờ. Có 18 báo cáo decision.md. Không đủ kết quả khớp hoặc dự báo độc lập để ước lượng lợi nhuận V1. Tái kiểm tra bằng git show 4b8a61b:CLAUDE.md, git diff 4b8a61b..3594073 và pytest.
+
+Hệ thống lai Claude Code, Python MCP và Next.js. CLAUDE.md, skills/analyze và bảy prompt điều phối market-monitor, technical-analyst, news-sentiment, risk-specialist, portfolio-manager, learning-agent và system-builder. Báo cáo Markdown trao đổi giữa ba pha. Chín server phục vụ CCXT, CoinGecko, kỹ thuật, phái sinh, chỉ báo nâng cao, vi cấu trúc, DefiLlama, Polymarket và SQLite. Có hook setup, close-learning.js, autopilot.sh cho cron, bin/paper.py cho CLI. Không thấy bộ lập lịch discovery đang chạy trong repo.
+
+SQLite gốc lưu trades, modifications, predictions, patterns, summaries, portfolio_state và decisions. paper_engine kiểm tra từng sổ. paper_replay phát lại phút và funding. research.py có ba chiến lược ngày, chấm walk-forward 90/30. Dashboard Next.js dùng better-sqlite3, API price và ohlcv, biểu đồ, lịch sử và PTY cục bộ. Có uv.lock, npm lock và pytest. Không thấy lịch sử universe, kho feature theo thời điểm, mô hình đã huấn luyện hay triển khai đám mây. Chỉ báo và quy tắc lặp giữa prompt, dashboard và Python. Số liệu trong Markdown không đủ tái lập backtest.

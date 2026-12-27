@@ -1,0 +1,22 @@
+lookback: 200
+window: 20
+rvol: 3.0
+oi_change: 0.15
+quiet: 0.05
+squeeze: 0.2
+max_unlock: 0.03
+extreme_funding: 0.001
+sectors:
+  AI: [FETUSDT, TAOUSDT, RENDERUSDT]
+  RWA: [ONDOUSDT, LINKUSDT]
+  DePIN: [RENDERUSDT, FILUSDT]
+  Layer 1: [ETHUSDT, SOLUSDT, ADAUSDT, NEARUSDT]
+  Layer 2: [ARBUSDT, OPUSDT, STRKUSDT]
+  Meme: [DOGEUSDT, SHIBUSDT, PEPEUSDT]
+  Gaming: [AXSUSDT, GALAUSDT]
+  DeFi: [UNIUSDT, AAVEUSDT, HOMEUSDT]
+  Privacy: [ZECUSDT, XMRUSDT]
+  Infrastructure: [LINKUSDT, FILUSDT]
+  Bitcoin Ecosystem: [BTCUSDT, STXUSDT]
+  Robotics: []
+  Other: []

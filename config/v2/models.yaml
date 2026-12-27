@@ -1,0 +1,8 @@
+estimators: [logistic, forest, ensemble]
+seed: 42
+min_class: 20
+min_extreme: 100
+min_test: 100
+embargo_hours: 24
+promotion: {min_samples: 300, min_lift: 1.1, max_ece: 0.08, min_brier_gain: 0.005}
+targets: {up5: [24, 0.05], up10: [72, 0.10], up20: [168, 0.20], up30: [168, 0.30], up50: [720, 0.50], x2: [2160, 1], x5: [4320, 4], x10: [8760, 9], down10: [168, -0.10]}
